@@ -8,6 +8,9 @@ namespace Danmaku
         readonly List<SimObject> _items;
         int _tickCount;
 
+        public int Count => _items.Count;
+        public SimObject this[int index] => _items[index];
+
         public SimList(int capacity) {_items = new List<SimObject>(capacity);}
 
         public void Add(SimObject item) => _items.Add(item);

@@ -9,9 +9,11 @@ namespace Danmaku
         const int MaxStep = 4;
         float _accumulator;
         
+        [SerializeField] Rect _bounds = new Rect(-4f, -5f, 8f, 10f);
+
         void Start()
         {
-            Simulation.Begin();
+            Simulation.Begin(_bounds);
         }
 
         void OnDestroy()

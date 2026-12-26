@@ -6,6 +6,10 @@ namespace Danmaku
     public abstract class SimObject : MonoBehaviour
     {
         Transform _transform;
+        internal Collider2D Collider {get; private set;}
+
+        [SerializeField] CollisionLayer _layer;
+        [SerializeField] CollisionLayer _hitMask;
 
         public bool IsAlive {get; private set;}
 
@@ -41,7 +45,11 @@ namespace Danmaku
 
         internal void EnterSimulation(Vector2 position)
         {
-            if(_transform == null) _transform = transform;
+            if(_transform == null)
+            {
+                _transform = transform;
+                Collider = GetComponent<Collider2D>();
+            }
 
             IsAlive = true;
             Position = position;
@@ -55,6 +63,17 @@ namespace Danmaku
         internal void ApplyToTransform()
         {
             _transform.SetPositionAndRotation(Position, Quaternion.Euler(0f,0f,Rotation));
+        }
+
+        public virtual CollisionLayer Layer => _layer;
+        public virtual CollisionLayer HitMask => _hitMask;
+        public virtual bool CollisionEnabled => true;
+        public virtual void OnCollide(SimObject other) { }
+
+        protected void SetCollision(CollisionLayer layer, CollisionLayer hitMask)
+        {
+            _layer = layer;
+            _hitMask = hitMask;
         }
     }
 }
