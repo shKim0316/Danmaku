@@ -92,7 +92,7 @@ namespace Danmaku
                 Debug.LogError($"[PoolAsset] : 불러오지 않은 프리팹입니다 : {key}");
                 return null;
             }
-            if(prefab.TryGetComponent(out T component))
+            if(!prefab.TryGetComponent(out T component))
             {
                 Debug.LogError($"[PoolAsset] : {key}에 {typeof(T).Name} 컴포넌트가 없습니다.");
                 return null;
