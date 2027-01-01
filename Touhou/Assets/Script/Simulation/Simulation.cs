@@ -19,10 +19,17 @@ namespace Danmaku
         public static bool IsRunning { get; private set; }
         public static int Frame {get; private set;}
 
+        public static Player Player {get; internal set;}
+        public static Boss Boss {get; internal set;}
+        public static DialogueLine Line {get; internal set;}
+        public static bool IsTalking => Line != null;
+
         public static void Begin(Rect bounds)
         {
             Frame = 0;
             Bounds = bounds;
+            Line = null;
+            Boss = null;
             _entities = new SimList(64);
             _danmaku = new SimList(1024);
             _scheduler = new SimScheduler();
@@ -31,10 +38,13 @@ namespace Danmaku
         }
         public static void End()
         {
+            Line = null;
+            Boss = null;
             IsRunning = false;
             _entities = null;
             _danmaku = null;
             _scheduler = null;
+            Player = null;
             _byCollider.Clear();
         }
 
@@ -74,14 +84,13 @@ namespace Danmaku
             return Prefab != null ? Spawn(Prefab, position) : null;
         }
 
-        public static void ClearBullets(CollisionLayer layers)
+        public static void ClearBullets(CollisionLayer layers, bool includeBombproof = false)
         {
             for(int i=0; i<_danmaku.Count; i++)
             {
-                if((_danmaku[i].Layer & layers) != 0)
-                {
-                    _danmaku[i].Despawn();
-                }
+                if((_danmaku[i].Layer & layers) == 0) continue;
+                if(!includeBombproof && _danmaku[i] is Bullet { Bombproof: true }) continue;
+                _danmaku[i].Despawn();
             }
         }
 
@@ -118,10 +127,17 @@ namespace Danmaku
         static void Collide()
         {
             Physics2D.SyncTransforms();
+            FindHits(_entities);
+            FindHits(_danmaku);
+        }
 
-            for(int i=0; i<_entities.Count; i++)
+        static void FindHits(SimList receivers)
+        {
+            int receiverCount = receivers.Count;
+
+            for(int i=0; i<receiverCount; i++)
             {
-                SimObject receiver = _entities[i];
+                SimObject receiver = receivers[i];
                 if(receiver.HitMask == CollisionLayer.None || receiver.Collider == null) continue;
                 if(!receiver.IsAlive || !receiver.CollisionEnabled) continue;
 
@@ -137,6 +153,15 @@ namespace Danmaku
                     receiver.OnCollide(other);
                 }
             }
+        }
+
+        public static bool HasEnemy()
+        {
+            for(int i=0; i<_entities.Count; i++)
+            {
+                if(_entities[i].IsAlive && _entities[i] is Enemy) return true;
+            }
+            return false;
         }
     }
 }

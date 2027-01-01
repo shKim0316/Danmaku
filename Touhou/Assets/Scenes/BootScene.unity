@@ -164,7 +164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Danmaku.Bootstrap
   _label: Common
-  _nextScene: TitleScene
+  _nextScene: GameScene
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

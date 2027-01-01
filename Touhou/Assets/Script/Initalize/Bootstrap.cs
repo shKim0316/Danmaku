@@ -11,6 +11,8 @@ namespace Danmaku
         [SerializeField] private string _nextScene = "TitleScene";
         void Start()
         {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
             LoadAsync().Forget();
         }
 

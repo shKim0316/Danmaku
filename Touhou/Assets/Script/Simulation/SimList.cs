@@ -13,6 +13,8 @@ namespace Danmaku
 
         public SimList(int capacity) {_items = new List<SimObject>(capacity);}
 
+        const float DepthStep = 0.001f;
+
         public void Add(SimObject item) => _items.Add(item);
 
         public void BeginFrame() => _tickCount = _items.Count;
@@ -29,7 +31,7 @@ namespace Danmaku
         {
             for(int i=0; i<_items.Count; i++)
             {
-                if(_items[i].IsAlive) _items[i].ApplyToTransform();
+                if(_items[i].IsAlive) _items[i].ApplyToTransform(-i * DepthStep);
             }
         }
 

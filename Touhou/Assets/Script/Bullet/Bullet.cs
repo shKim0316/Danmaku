@@ -1,3 +1,4 @@
+using System;
 using Danmaku;
 using UnityEngine;
 
@@ -16,10 +17,17 @@ namespace Danmaku
         [SerializeField] float _rotationOffset;
         [SerializeField] float _spinPerTick = 6;
         [SerializeField] float _despawnMargin = 0.5f;
-        [SerializeField] CollisionLayer _layer = CollisionLayer.EnemyBullet;
-        [SerializeField] int _damage = 1;
+        [SerializeField] float _damage = 1;
+        [SerializeField] int _appearTicks = 5;
+        [SerializeField] bool _bombproof;
+        public bool Bombproof {get; set;}
 
-        public int Damage => _damage;
+        SpriteRenderer _sprite;
+        Vector3 _baseScale;
+        float _baseAlpha;
+        int _age;
+
+        public float Damage => _damage;
 
         float _spin;
 
@@ -30,8 +38,20 @@ namespace Danmaku
         public float MaxSpeed {get; set;}
         public float AngularVelocity {get; set;}
 
+        const float AppearScale = 3f;
+
+        public override bool CollisionEnabled => _age >= _appearTicks;
+
+        void Awake()
+        {
+            _sprite = GetComponentInChildren<SpriteRenderer>();
+            _baseScale = _sprite.transform.localScale;
+            _baseAlpha = _sprite.color.a;
+        }
+
         internal void Init(float angle, float speed)
         {
+            Bombproof = _bombproof;
             Angle = angle;
             Speed = speed;
             Acceleration = 0f;
@@ -40,10 +60,18 @@ namespace Danmaku
             AngularVelocity = 0f;
             _spin = 0f;
             UpdateRotation();
+            _age = 0;
+            UpdateAppear();
         }
 
         protected override void Tick()
         {
+            if(_age < _appearTicks)
+            {
+                _age++;
+                UpdateAppear();
+            }
+
             if(Acceleration != 0f) Speed = Mathf.Clamp(Speed + Acceleration, MinSpeed, MaxSpeed);
             Angle += AngularVelocity;
 
@@ -64,6 +92,24 @@ namespace Danmaku
                 case BulletRotationMode.Spin : Rotation = _spin + _rotationOffset; break;
                 default : Rotation = _rotationOffset; break;
             }
+        }
+
+        void UpdateAppear()
+        {
+            float t = _appearTicks > 0 ? (float)_age / _appearTicks : 1f;
+
+            _sprite.transform.localScale = _baseScale * Mathf.Lerp(AppearScale, 1f, t);
+
+            Color color = _sprite.color;
+            color.a = _baseAlpha * t;
+            _sprite.color = color;
+        }
+
+        public override void OnCollide(SimObject other)
+        {
+            if(other is not Enemy enemy) return;
+            enemy.TakeDamage(_damage);
+            Despawn();
         }
 
         void Reset() => SetCollision(CollisionLayer.EnemyBullet, CollisionLayer.None);

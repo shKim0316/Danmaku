@@ -5,6 +5,8 @@ namespace Danmaku
 {
     public abstract class SimObject : MonoBehaviour
     {
+        static int _nextId;
+        public int Id {get; private set;}
         Transform _transform;
         internal Collider2D Collider {get; private set;}
 
@@ -20,8 +22,9 @@ namespace Danmaku
         protected abstract void Tick();
         protected virtual void OnDespawn() {}
 
-        public FrameWait Delay(int frames) => SimTask.DelayFrame(frames, DespawnToken);
-        public FrameWait NextFrame() => SimTask.NextFrame(DespawnToken);
+        protected virtual CancellationToken WaitToken => DespawnToken;
+        public FrameWait Delay(int frames) => SimTask.DelayFrame(frames, WaitToken);
+        public FrameWait NextFrame() => SimTask.NextFrame(WaitToken);
 
         CancellationTokenSource _despawnCts;
         public CancellationToken DespawnToken
@@ -51,6 +54,7 @@ namespace Danmaku
                 Collider = GetComponent<Collider2D>();
             }
 
+            Id = ++_nextId;
             IsAlive = true;
             Position = position;
             Rotation = 0f;
@@ -60,9 +64,9 @@ namespace Danmaku
         internal void RunTick() => Tick();
         internal void ExitSimulation() => OnDespawn();
         
-        internal void ApplyToTransform()
+        internal void ApplyToTransform(float z = 0f)
         {
-            _transform.SetPositionAndRotation(Position, Quaternion.Euler(0f,0f,Rotation));
+            _transform.SetPositionAndRotation(new Vector3(Position.x, Position.y, z), Quaternion.Euler(0f,0f,Rotation));
         }
 
         public virtual CollisionLayer Layer => _layer;

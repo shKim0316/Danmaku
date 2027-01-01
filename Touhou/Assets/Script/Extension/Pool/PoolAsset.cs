@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -34,9 +35,10 @@ namespace Danmaku
             var pending = new List<KeyValuePair<string, AsyncOperationHandle<GameObject>>>();
             for(int i=0; i<keys.Count; i++)
             {
-                string key = keys[i];
-                if(string.IsNullOrEmpty(key) || _prefabs.ContainsKey(key)) continue;
-                pending.Add(new KeyValuePair<string, AsyncOperationHandle<GameObject>>(key, Addressables.LoadAssetAsync<GameObject>(key)));
+                string address = keys[i];
+                string name = Path.GetFileNameWithoutExtension(address);
+                if(string.IsNullOrEmpty(name) || _prefabs.ContainsKey(name)) continue;
+                pending.Add(new KeyValuePair<string, AsyncOperationHandle<GameObject>>(name, Addressables.LoadAssetAsync<GameObject>(address)));
             }
 
             for(int i=0; i<pending.Count; i++)
